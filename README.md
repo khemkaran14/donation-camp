@@ -10,8 +10,8 @@ No npm packages needed. Node.js 20 or newer.
 
 ```bash
 cp .env.example .env      # fill in name, contact, videos, Razorpay keys, ADMIN_KEY
-node server.js            # http://127.0.0.1:3200
-node --test test/         # tests
+npm start                 # http://127.0.0.1:3200
+npm test                  # tests
 ```
 
 ## Setup checklist
