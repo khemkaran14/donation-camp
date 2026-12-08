@@ -1,4 +1,4 @@
-# करुणा आश्रय · Karuna Ashray: donation website
+# करुणालय · Karunalaya: donation website
 
 A one-page site that shows two videos about cruelty to cows and dogs, takes donations
 through Razorpay (₹20, ₹50, ₹100, ₹200, ₹500, ₹1,000, ₹5,000 or any amount from ₹10) and
