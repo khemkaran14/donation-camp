@@ -20,7 +20,8 @@ const C = {
   port: Number(env('PORT', 3200)),
   host: env('HOST', '127.0.0.1'),
   trustProxy: env('TRUST_PROXY') === '1',
-  siteName: env('SITE_NAME', 'Animal Seva Trust'),
+  siteName: env('SITE_NAME', 'Karuna Ashray'),
+  siteNameHi: env('SITE_NAME_HI', 'करुणा आश्रय'),
   tagline: env('SITE_TAGLINE', 'Shelter, food and care for abused and abandoned cows and dogs'),
   video1: env('VIDEO_1'),
   video2: env('VIDEO_2'),
@@ -121,6 +122,7 @@ function renderPage() {
   const tpl = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
   const v = {
     SITE_NAME: esc(C.siteName),
+    SITE_NAME_HI: esc(C.siteNameHi),
     TAGLINE: esc(C.tagline),
     EMAIL: esc(C.email),
     PHONE: esc(C.phone),
