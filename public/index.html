@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{SITE_NAME}} · Donate for shelter and meals for cows and dogs</title>
+  <meta name="description" content="{{TAGLINE}}. Donate from ₹20 to help build a shelter and provide daily meals for rescued animals.">
+  <meta property="og:title" content="{{SITE_NAME}} · Help rescued cows and dogs">
+  <meta property="og:description" content="{{TAGLINE}}. Every rupee goes to shelter and food.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#1f4d3a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="#top">{{SITE_NAME}}</a>
+      <nav>
+        <a href="#videos">Their story</a>
+        <a href="#help">Your help</a>
+        <a href="#voices">Voices</a>
+        <a class="btn btn-sm" href="#donate">Donate</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Animal Seva</p>
+        <h1>They cannot ask for help.<br>You can give it.</h1>
+        <p class="lead">{{TAGLINE}}. Every day we see cows left to starve after they stop giving milk, and dogs beaten, poisoned or run over and left on the road. We are building a safe shelter and making sure every rescued animal gets a proper meal.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#donate">Donate now</a>
+          <a class="btn btn-ghost" href="#videos">Watch their story</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="videos" class="section">
+      <div class="wrap">
+        <h2>What they go through</h2>
+        <p class="sub">These videos show what happens to animals around us. They are hard to watch, but they are real.</p>
+        <div class="videos">
+          <figure>
+            <div class="video">{{VIDEO_1}}</div>
+            <figcaption>{{VIDEO_1_TITLE}}</figcaption>
+          </figure>
+          <figure>
+            <div class="video">{{VIDEO_2}}</div>
+            <figcaption>{{VIDEO_2_TITLE}}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="help" class="section alt">
+      <div class="wrap">
+        <h2>Where your donation goes</h2>
+        <div class="cards">
+          <div class="card">
+            <h3>Shelter</h3>
+            <p>A safe, clean place with shade, water and space, away from traffic and cruelty, for cows and dogs who have nowhere else to go.</p>
+          </div>
+          <div class="card">
+            <h3>Daily meals</h3>
+            <p>Fodder and grain for cows, cooked food for dogs, every single day. Regular meals are the first step to recovery.</p>
+          </div>
+          <div class="card">
+            <h3>Care</h3>
+            <p>First aid, treatment for wounds and illness, and vaccination for animals rescued from abuse and accidents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="donate" class="section">
+      <div class="wrap narrow">
+        <h2>Make a donation</h2>
+        <p class="sub">Choose an amount or enter your own. Payments are secure through Razorpay: UPI, cards, net banking and wallets.</p>
+
+        <form id="donate-form" class="panel" novalidate>
+          <div class="amounts" role="group" aria-label="Donation amount">{{AMOUNT_BUTTONS}}</div>
+          <label class="field">
+            <span>Or enter any amount (₹)</span>
+            <input id="custom-amount" type="number" inputmode="numeric" min="10" max="500000" step="1" placeholder="e.g. 750">
+          </label>
+          <div class="grid2">
+            <label class="field"><span>Your name</span><input name="name" autocomplete="name" maxlength="80"></label>
+            <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="20"></label>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Email (for receipt)</span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+            <label class="field"><span>PAN <small>(optional, for tax receipt)</small></span><input name="pan" maxlength="10" autocapitalize="characters" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]"></label>
+          </div>
+          <button class="btn btn-block" type="submit" id="donate-btn">Donate ₹500</button>
+          <p class="msg" id="donate-msg" role="status"></p>
+          <p class="fine">Minimum ₹10. You will get a payment confirmation from Razorpay by email/SMS.</p>
+        </form>
+
+        <div id="thanks" class="panel thanks" hidden>
+          <h3>Thank you for your kindness 🙏</h3>
+          <p id="thanks-text"></p>
+          <a class="btn btn-ghost" href="#voices">Share how you feel</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="voices" class="section alt">
+      <div class="wrap">
+        <h2>Voices of the seva</h2>
+        <p class="sub">What donors, volunteers and visitors say about this work.</p>
+        <div id="testimonials" class="testimonials"><p class="empty">Loading…</p></div>
+
+        <div class="wrap narrow">
+          <form id="testimonial-form" class="panel" novalidate>
+            <h3>Share your words</h3>
+            <p class="fine">Tell us why this seva matters to you. Messages appear here after a quick review.</p>
+            <div class="grid2">
+              <label class="field"><span>Name</span><input name="name" required maxlength="60" autocomplete="name"></label>
+              <label class="field"><span>City</span><input name="city" maxlength="60" autocomplete="address-level2"></label>
+            </div>
+            <label class="field"><span>Your message</span><textarea name="message" required maxlength="600" rows="4"></textarea></label>
+            <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+            <button class="btn" type="submit">Submit</button>
+            <p class="msg" id="testimonial-msg" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="policies" class="section">
+      <div class="wrap narrow">
+        <h2>Policies</h2>
+        <details>
+          <summary>Privacy policy</summary>
+          <p>We collect only what you give us: your name, phone, email and PAN (if provided) with a donation, and your name, city and message with a testimonial. Card, UPI and bank details are handled by Razorpay and never reach us. We use your details only to record your donation, send receipts and answer your questions. We do not sell or share your details with anyone, except where the law requires it. To have your details removed, write to us at {{EMAIL}}.</p>
+        </details>
+        <details>
+          <summary>Terms of donation</summary>
+          <p>All donations are voluntary and are used for the shelter, food and care of rescued animals and the running of the seva. A donation does not buy any goods or services. Testimonials may be edited for length or declined at our discretion.</p>
+        </details>
+        <details>
+          <summary>Refund and cancellation policy</summary>
+          <p>Donations are generally not refundable. If you donated by mistake, were charged twice, or entered the wrong amount, write to {{EMAIL}} within 7 days with your payment ID and we will refund the amount to the original payment method within 7–10 working days.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot">
+      <div>
+        <strong>{{SITE_NAME}}</strong>
+        <p>{{ADDRESS}}</p>
+        {{REG_INFO}}
+      </div>
+      <div>
+        <strong>Contact</strong>
+        <p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><br><a href="tel:{{PHONE_LINK}}">{{PHONE}}</a></p>
+      </div>
+      <div class="copy">© {{YEAR}} {{SITE_NAME}}</div>
+    </div>
+  </footer>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
