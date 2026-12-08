@@ -63,7 +63,8 @@
         name: o.name,
         description: 'Donation for shelter and meals',
         prefill: { name: donor.name, email: donor.email, contact: donor.phone },
-        theme: { color: '#1f4d3a' },
+        theme: { color: '#5a2814' },
+        image: location.origin + '/icon-512.png',
         handler: function (r) {
           say(msg, 'Confirming your donation…');
           post('/api/verify', r).then(function (v) {

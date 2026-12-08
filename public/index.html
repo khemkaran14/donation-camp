@@ -8,14 +8,19 @@
   <meta property="og:title" content="{{SITE_NAME}} · Help rescued cows and dogs">
   <meta property="og:description" content="{{TAGLINE}}. Every rupee goes to shelter and food.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#1f4d3a">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="{{ORIGIN}}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#5a2814">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap bar">
-      <a class="brand" href="#top"><span class="brand-hi" lang="hi">{{SITE_NAME_HI}}</span> <span class="brand-en">{{SITE_NAME}}</span></a>
+      <a class="brand" href="#top"><img src="/logo-mark.webp" alt="" width="40" height="40"><span class="brand-hi" lang="hi">{{SITE_NAME_HI}}</span> <span class="brand-en">{{SITE_NAME}}</span></a>
       <nav>
         <a href="#videos">Their story</a>
         <a href="#help">Your help</a>
@@ -27,7 +32,8 @@
 
   <main id="top">
     <section class="hero">
-      <div class="wrap">
+      <div class="wrap hero-grid">
+        <div>
         <p class="eyebrow"><span lang="hi">पशु सेवा</span> · Animal Seva</p>
         <h1>They cannot ask for help.<br>You can give it.</h1>
         <p class="lead">{{TAGLINE}}. Every day we see cows left to starve after they stop giving milk, and dogs beaten, poisoned or run over and left on the road. We are building a safe shelter and making sure every rescued animal gets a proper meal.</p>
@@ -35,6 +41,8 @@
           <a class="btn" href="#donate">Donate now</a>
           <a class="btn btn-ghost" href="#videos">Watch their story</a>
         </div>
+        </div>
+        <img class="hero-logo" src="/logo.webp" alt="{{SITE_NAME}}: Shelter for Cows &amp; Stray Dogs" width="600" height="625">
       </div>
     </section>
 
@@ -152,6 +160,7 @@
   <footer class="footer">
     <div class="wrap foot">
       <div>
+        <img class="foot-logo" src="/logo-mark.webp" alt="" width="56" height="56">
         <strong><span lang="hi">{{SITE_NAME_HI}}</span> · {{SITE_NAME}}</strong>
         <p>{{ADDRESS}}</p>
         {{REG_INFO}}

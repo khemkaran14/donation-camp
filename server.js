@@ -22,7 +22,8 @@ const C = {
   trustProxy: env('TRUST_PROXY') === '1',
   siteName: env('SITE_NAME', 'Parmarth'),
   siteNameHi: env('SITE_NAME_HI', 'परमार्थ'),
-  tagline: env('SITE_TAGLINE', 'Shelter, food and care for abused and abandoned cows and dogs'),
+  tagline: env('SITE_TAGLINE', 'Shelter, food and care for abused and abandoned cows and stray dogs'),
+  siteUrl: env('SITE_URL').replace(/\/+$/, ''), // e.g. https://parmarth.org (used for WhatsApp/Facebook previews)
   video1: env('VIDEO_1'),
   video2: env('VIDEO_2'),
   video1Title: env('VIDEO_1_TITLE', 'The cows no one wants'),
@@ -107,7 +108,7 @@ function parse(buf, req) {
 
 // ---------- page ----------
 const PUBLIC = path.join(__dirname, 'public');
-const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp' };
 
 function videoBlock(id, title) {
   if (!id) return `<div class="video-empty">Video coming soon</div>`;
@@ -118,7 +119,8 @@ function videoBlock(id, title) {
     </button>`;
 }
 
-function renderPage() {
+function renderPage(req) {
+  const origin = C.siteUrl || `${C.trustProxy && req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${req.headers.host || 'localhost'}`;
   const tpl = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
   const v = {
     SITE_NAME: esc(C.siteName),
@@ -135,6 +137,7 @@ function renderPage() {
     VIDEO_2_TITLE: esc(C.video2Title),
     AMOUNT_BUTTONS: AMOUNTS.map((a) => `<button type="button" class="amt${a === 500 ? ' active' : ''}" data-amount="${a}">₹${a.toLocaleString('en-IN')}</button>`).join('') + '<button type="button" class="amt amt-other">Other</button>',
     YEAR: String(new Date().getFullYear()),
+    ORIGIN: esc(origin),
   };
   return tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in v ? v[k] : m));
 }
@@ -188,7 +191,7 @@ async function handle(req, res) {
   const p = url.pathname;
   const ip = clientIp(req);
 
-  if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, renderPage(), undefined, { 'Cache-Control': 'no-cache' });
+  if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, renderPage(req), undefined, { 'Cache-Control': 'no-cache' });
 
   if (req.method === 'GET' && p === '/api/testimonials') {
     const rows = load('testimonials').filter((x) => x.approved).reverse().slice(0, 30)
