@@ -110,6 +110,11 @@
         <div id="thanks" class="panel thanks" hidden>
           <h3>Thank you for your kindness 🙏</h3>
           <p id="thanks-text"></p>
+          <div class="receipt-links" id="receipt-links" hidden>
+            <a class="btn" id="receipt-pdf" href="#">Download receipt (PDF)</a>
+            <a class="btn btn-ghost" id="receipt-view" href="#" target="_blank" rel="noopener">View receipt</a>
+          </div>
+          <p class="fine" id="receipt-note"></p>
           <a class="btn btn-ghost" href="#voices">Share how you feel</a>
         </div>
       </div>
@@ -167,7 +172,7 @@
       </div>
       <div>
         <strong>Contact</strong>
-        <p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><br><a href="tel:{{PHONE_LINK}}">{{PHONE}}</a></p>
+        <p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a><br><a href="tel:{{PHONE_LINK}}">{{PHONE}}</a><br><a href="/receipt">Find your donation receipt</a></p>
       </div>
       <div class="copy">© {{YEAR}} {{SITE_NAME}}</div>
     </div>

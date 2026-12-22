@@ -4,12 +4,19 @@ A one-page site that shows two videos about cruelty to cows and dogs, takes dona
 through Razorpay (₹20, ₹50, ₹100, ₹200, ₹500, ₹1,000, ₹5,000 or any amount from ₹10) and
 collects testimonials that you approve before they appear.
 
-No npm packages needed. Node.js 20 or newer.
+Every donor gets a receipt (numbered `PRM/2026-27/0001`, with amount in words, PAN and
+payment ID): on screen after paying, as a PDF download, and by email. Donors can find old
+receipts at `/receipt` with their payment ID and email or phone.
+
+Node.js 20 or newer. Run `npm install` once (for sending emails).
+
+**Razorpay and email setup: see [RAZORPAY-SETUP.md](RAZORPAY-SETUP.md).**
 
 ## Run
 
 ```bash
-cp .env.example .env      # fill in name, contact, videos, Razorpay keys, ADMIN_KEY
+npm install
+cp .env.example .env      # fill in name, contact, videos, Razorpay keys, ADMIN_KEY, email
 npm start                 # http://127.0.0.1:3200
 npm test                  # tests
 ```
@@ -50,6 +57,7 @@ there. Back it up regularly. With PM2: `pm2 start server.js --name seva`.
 
 ```
 server.js            server: page, Razorpay orders + verification + webhook, testimonials, admin
+receipts.js          receipt numbers, receipt page, PDF and email
 public/index.html    the page (placeholders like {{SITE_NAME}} are filled from .env)
 public/style.css     styles
 public/app.js        amount picker, Razorpay checkout, testimonials

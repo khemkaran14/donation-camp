@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const R = require('./receipts');
 
 // ---------- config (.env file or real environment) ----------
 function loadEnv(file) {
@@ -36,6 +37,10 @@ const C = {
   keySecret: env('RAZORPAY_KEY_SECRET'),
   webhookSecret: env('RAZORPAY_WEBHOOK_SECRET'),
   adminKey: env('ADMIN_KEY'),
+  adminEmail: env('ADMIN_EMAIL'), // gets a short email for every donation (optional)
+  receiptPrefix: env('RECEIPT_PREFIX', 'PRM'),
+  receiptSecret: env('RECEIPT_SECRET'),
+  smtp: { host: env('SMTP_HOST'), port: Number(env('SMTP_PORT', 465)), user: env('SMTP_USER'), pass: env('SMTP_PASS'), from: env('MAIL_FROM') },
   dataDir: env('DATA_DIR', path.join(__dirname, 'data')),
 };
 const AMOUNTS = [20, 50, 100, 200, 500, 1000, 5000];
@@ -155,15 +160,63 @@ async function createOrder(amount, notes) {
   return data;
 }
 
-function recordDonation(orderId, paymentId, source) {
+// ---------- receipts ----------
+const tokens = R.makeTokens(C.receiptSecret || (C.keySecret && hmac(C.keySecret, 'receipts')) || C.adminKey);
+const sendMail = R.makeMailer(C);
+function receiptLinks(d, origin) {
+  const q = '?t=' + tokens.token(d.orderId);
+  const base = (C.siteUrl || origin || '') + '/receipt/' + encodeURIComponent(d.orderId);
+  return { page: base + q, pdf: base + '.pdf' + q };
+}
+function requestOrigin(req) {
+  return C.siteUrl || `${C.trustProxy && req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${req.headers.host || 'localhost'}`;
+}
+
+async function emailReceipt(orderId, origin) {
+  if (!sendMail) return;
+  const d = load('donations').find((x) => x.orderId === orderId);
+  if (!d || d.status !== 'paid') return;
+  const links = receiptLinks(d, origin);
+  const mark = (fields) => { const rows = load('donations'); const r = rows.find((x) => x.orderId === orderId); if (r) { Object.assign(r, fields); save('donations', rows); } };
+  if (d.email && !d.emailedAt) {
+    try {
+      await sendMail({ ...R.donorEmail(d, C, links), attachments: [{ filename: R.pdfName(d), content: R.receiptPdf(d, C), contentType: 'application/pdf' }] });
+      mark({ emailedAt: new Date().toISOString(), emailError: undefined });
+    } catch (e) { console.error('receipt email:', e.message); mark({ emailError: e.message.slice(0, 200) }); }
+  }
+  if (C.adminEmail && !d.adminNotified) {
+    try {
+      await sendMail({ to: C.adminEmail, subject: `New donation ₹${d.amount.toLocaleString('en-IN')} from ${d.name || 'a well-wisher'}`,
+        text: `${d.name || 'Anonymous'} (${d.email || 'no email'}, ${d.phone || 'no phone'}) donated Rs. ${R.inr(d.amount)}.\nReceipt ${d.receiptNo}, payment ${d.paymentId}.\n${links.page}` });
+      mark({ adminNotified: true });
+    } catch (e) { console.error('admin email:', e.message); }
+  }
+}
+
+function recordDonation(orderId, paymentId, source, origin) {
   const rows = load('donations');
   const d = rows.find((x) => x.orderId === orderId);
   if (!d) return null;
   if (d.status !== 'paid') {
-    Object.assign(d, { status: 'paid', paymentId, paidAt: new Date().toISOString(), confirmedBy: source });
+    const paidAt = new Date().toISOString();
+    Object.assign(d, { status: 'paid', paymentId, paidAt, confirmedBy: source, receiptNo: R.nextReceiptNo(rows, C.receiptPrefix, paidAt) });
     save('donations', rows);
+    emailReceipt(orderId, origin).catch((e) => console.error(e));
   }
   return d;
+}
+
+function receiptLookupPage(error) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Find your receipt · ${esc(C.siteName)}</title><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head>
+<body class="receipt-page"><main class="wrap narrow"><form class="panel" method="post" action="/receipt">
+<h2>Find your donation receipt</h2><p class="fine">Enter the Payment ID from your Razorpay SMS or email (it starts with <b>pay_</b>) and the email or phone you used.</p>
+<label class="field"><span>Payment ID</span><input name="paymentId" required placeholder="pay_XXXXXXXXXXXXXX" maxlength="40"></label>
+<label class="field"><span>Email or phone</span><input name="contact" required maxlength="120"></label>
+<button class="btn" type="submit">Show my receipt</button>
+${error ? `<p class="msg error">${esc(error)}</p>` : ''}
+<p class="fine" style="margin-top:16px">Can't find it? Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>
+</form></main></body></html>`;
 }
 
 // ---------- admin page ----------
@@ -180,8 +233,8 @@ function adminPage(key) {
   <body class="admin"><main class="wrap"><h1>Admin</h1>
   <p class="stats"><span><b>₹${total.toLocaleString('en-IN')}</b> received</span><span><b>${d.length}</b> donations</span><span><b>${t.filter((x) => !x.approved).length}</b> testimonials waiting</span></p>
   <h2>Testimonials</h2><table><tr><th>Date</th><th>Message</th><th>Status</th><th></th></tr>${t.map(row).join('') || '<tr><td colspan="4">None yet.</td></tr>'}</table>
-  <h2>Donations</h2><table><tr><th>Date</th><th>Donor</th><th>Amount</th><th>Payment ID</th></tr>
-  ${d.map((x) => `<tr><td>${esc(x.paidAt.slice(0, 16).replace('T', ' '))}</td><td>${esc(x.name || 'Anonymous')}<br><small>${esc(x.email)} ${esc(x.phone)}</small></td><td>₹${x.amount.toLocaleString('en-IN')}</td><td><small>${esc(x.paymentId)}</small></td></tr>`).join('') || '<tr><td colspan="4">None yet.</td></tr>'}
+  <h2>Donations</h2><table><tr><th>Date</th><th>Donor</th><th>Amount</th><th>Payment ID</th><th>Receipt</th></tr>
+  ${d.map((x) => `<tr><td>${esc(x.paidAt.slice(0, 16).replace('T', ' '))}</td><td>${esc(x.name || 'Anonymous')}<br><small>${esc(x.email)} ${esc(x.phone)}</small></td><td>₹${x.amount.toLocaleString('en-IN')}</td><td><small>${esc(x.paymentId)}</small></td><td>${x.receiptNo ? `<a href="${esc(receiptLinks(x, '').page)}">${esc(x.receiptNo)}</a><br><small>${x.emailedAt ? 'Emailed' : x.emailError ? 'Email failed' : x.email ? 'Not emailed' : 'No email'}</small>` : ''}</td></tr>`).join('') || '<tr><td colspan="5">None yet.</td></tr>'}
   </table></main></body></html>`;
 }
 
@@ -221,7 +274,7 @@ async function handle(req, res) {
     }
     const donor = { name: clean(b.name, 80), email: clean(b.email, 120), phone: clean(b.phone, 20), pan: clean(b.pan, 10).toUpperCase() };
     let order;
-    try { order = await createOrder(amount, { purpose: 'Donation', name: donor.name, pan: donor.pan }); }
+    try { order = await createOrder(amount, { site: C.siteName, purpose: 'Donation', name: donor.name, pan: donor.pan }); }
     catch (e) { console.error('order:', e.message); return json(res, 502, { error: 'Could not start the payment. Please try again.' }); }
     const rows = load('donations');
     rows.push({ orderId: order.id, amount, ...donor, status: 'created', createdAt: new Date().toISOString() });
@@ -235,8 +288,11 @@ async function handle(req, res) {
     if (!paymentsOn() || !o || !pid || !sig || !safeEqual(hmac(C.keySecret, `${o}|${pid}`), sig)) {
       return json(res, 400, { error: 'We could not confirm this payment. If money was deducted, please contact us with your payment ID.' });
     }
-    const d = recordDonation(o, pid, 'checkout');
-    return json(res, 200, { ok: true, amount: d?.amount, paymentId: pid });
+    const origin = requestOrigin(req);
+    const d = recordDonation(o, pid, 'checkout', origin);
+    if (!d) return json(res, 200, { ok: true, paymentId: pid });
+    const links = receiptLinks(d, origin);
+    return json(res, 200, { ok: true, amount: d.amount, paymentId: pid, receiptNo: d.receiptNo, receiptUrl: links.page, receiptPdf: links.pdf, emailedTo: sendMail && d.email ? d.email : '' });
   }
 
   if (req.method === 'POST' && p === '/api/webhook') {
@@ -244,8 +300,31 @@ async function handle(req, res) {
     if (!C.webhookSecret || !safeEqual(hmac(C.webhookSecret, raw), req.headers['x-razorpay-signature'] || '')) return json(res, 400, { error: 'bad signature' });
     let ev; try { ev = JSON.parse(raw.toString('utf8')); } catch { return json(res, 400, { error: 'bad json' }); }
     const pay = ev?.payload?.payment?.entity;
-    if ((ev.event === 'payment.captured' || ev.event === 'order.paid') && pay?.order_id) recordDonation(pay.order_id, pay.id, 'webhook');
+    if ((ev.event === 'payment.captured' || ev.event === 'order.paid') && pay?.order_id) recordDonation(pay.order_id, pay.id, 'webhook', C.siteUrl);
     return json(res, 200, { ok: true });
+  }
+
+  if (p === '/receipt' && req.method === 'GET') return send(res, 200, receiptLookupPage(), undefined, { 'Cache-Control': 'no-store' });
+  if (p === '/receipt' && req.method === 'POST') {
+    if (limited('r:' + ip, 10, 600000)) return send(res, 429, receiptLookupPage('Too many attempts. Please wait a few minutes.'));
+    const b = parse(await readBody(req), req);
+    const pid = clean(b.paymentId, 40); const contact = clean(b.contact, 120).toLowerCase();
+    const digits = (s) => String(s || '').replace(/\D/g, '').slice(-10);
+    const d = load('donations').find((x) => x.status === 'paid' && x.paymentId === pid &&
+      ((x.email && x.email.toLowerCase() === contact) || (x.phone && digits(contact).length === 10 && digits(x.phone) === digits(contact))));
+    if (!d) return send(res, 404, receiptLookupPage('We could not find a donation with these details. Please check and try again.'));
+    res.writeHead(303, { Location: receiptLinks(d, '').page });
+    return res.end();
+  }
+  const rm = p.match(/^\/receipt\/(order_[A-Za-z0-9]+)(\.pdf)?$/);
+  if (rm && req.method === 'GET') {
+    const all = load('donations');
+    const d = all.find((x) => x.orderId === rm[1] && x.status === 'paid');
+    if (d && !d.receiptNo) { d.receiptNo = R.nextReceiptNo(all, C.receiptPrefix, d.paidAt); save('donations', all); } // paid before receipts existed
+    if (!d || !tokens.check(d.orderId, url.searchParams.get('t'))) return send(res, 404, '<p style="font-family:sans-serif">Receipt not found. <a href="/receipt">Find your receipt</a></p>');
+    const links = receiptLinks(d, '');
+    if (rm[2]) return send(res, 200, R.receiptPdf(d, C), 'application/pdf', { 'Content-Disposition': `attachment; filename="${R.pdfName(d)}"`, 'Cache-Control': 'private, no-store' });
+    return send(res, 200, R.receiptHtml(d, C, links), undefined, { 'Cache-Control': 'private, no-store' });
   }
 
   if (p === '/admin' || p === '/admin/testimonial') {

@@ -131,3 +131,23 @@ details p { color: var(--muted); font-size: .95rem; }
 .admin td p { margin: 4px 0 0; color: var(--muted); }
 .admin button { font: inherit; font-size: .85rem; padding: 4px 10px; margin: 0 4px 4px 0; cursor: pointer; }
 .stats { display: flex; gap: 28px; flex-wrap: wrap; }
+
+/* receipts */
+.receipt-links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
+.receipt-page { background: var(--bg-alt); }
+.receipt-page main { padding: 32px 20px 60px; }
+.receipt-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.receipt { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 36px; }
+.receipt header { display: flex; gap: 18px; align-items: flex-start; border-bottom: 2px solid var(--brand); padding-bottom: 18px; }
+.receipt header h1 { font-size: 1.5rem; color: var(--brand); margin: 0 0 4px; }
+.receipt header p { margin: 0; color: var(--muted); font-size: .9rem; }
+.receipt h2 { font-size: 1.15rem; letter-spacing: .08em; text-transform: uppercase; margin: 22px 0 10px; }
+.receipt table { width: 100%; border-collapse: collapse; }
+.receipt th, .receipt td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .95rem; }
+.receipt th { width: 38%; color: var(--muted); font-weight: 400; }
+.receipt .thanks-line { margin: 22px 0 4px; font-weight: 600; color: var(--brand); }
+@media print {
+  .no-print { display: none !important; }
+  .receipt-page { background: #fff; }
+  .receipt { border: 0; padding: 0; }
+}

@@ -76,7 +76,13 @@
           say(msg, 'Confirming your donation…');
           post('/api/verify', r).then(function (v) {
             form.hidden = true;
-            $('#thanks-text').textContent = 'We have received your donation of ' + inr(v.amount || amount) + '. Payment ID: ' + v.paymentId + '. Your support gives a rescued animal shelter and a full meal.';
+            $('#thanks-text').textContent = 'We have received your donation of ' + inr(v.amount || amount) + (v.receiptNo ? '. Receipt No. ' + v.receiptNo : '') + '. Payment ID: ' + v.paymentId + '. Your support gives a rescued animal shelter and a full meal.';
+            if (v.receiptUrl) {
+              $('#receipt-pdf').href = v.receiptPdf;
+              $('#receipt-view').href = v.receiptUrl;
+              $('#receipt-links').hidden = false;
+              $('#receipt-note').textContent = v.emailedTo ? 'A copy of the receipt is on its way to ' + v.emailedTo + '.' : 'Please download your receipt now and keep it for your records.';
+            }
             $('#thanks').hidden = false;
             $('#donate').scrollIntoView();
           }).catch(function (err) { say(msg, err.message, 'error'); }).then(function () { btn.disabled = false; });
