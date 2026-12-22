@@ -44,6 +44,13 @@
     setAmount(Math.round(Number(custom.value) || 0));
   });
 
+  // Links like /?amount=20#donate (from WhatsApp, ads) open with that amount chosen.
+  var preset = Math.round(Number(new URLSearchParams(location.search).get('amount')));
+  if (preset >= 10 && preset <= 500000) {
+    var match = form.querySelector('.amt[data-amount="' + preset + '"]');
+    if (match) match.click(); else { custom.value = preset; custom.dispatchEvent(new Event('input')); }
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!(amount >= 10)) return say(msg, 'Please choose or enter an amount of at least ₹10.', 'error');
