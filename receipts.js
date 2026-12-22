@@ -63,7 +63,7 @@ function rows(d, C) {
     d.pan && ['PAN', d.pan],
     ['Amount', 'Rs. ' + inr(d.amount)],
     ['Amount in words', amountInWords(d.amount)],
-    ['Purpose', 'Donation for shelter, food and care of animals'],
+    ['Purpose', (d.kind === 'monthly' ? 'Monthly donation' : 'Donation') + ' for shelter, food and care of animals'],
     ['Payment mode', 'Online (Razorpay)'],
     ['Payment ID', d.paymentId],
   ].filter(Boolean);
@@ -81,6 +81,7 @@ function receiptHtml(d, C, links) {
   <p>${esc(C.address)}<br>${esc(C.email)} · ${esc(C.phone)}</p>${C.regInfo ? `<p class="reg">${esc(C.regInfo)}</p>` : ''}</div></header>
   <h2>Donation Receipt</h2>
   <table>${r}</table>
+  ${links.manage ? `<p class="fine no-print"><a href="${esc(links.manage)}">Manage or stop your monthly donation</a></p>` : ''}
   <p class="thanks-line">Thank you for your kindness. Your donation gives a rescued animal shelter and a full meal.</p>
   <p class="fine">This is a computer-generated receipt and does not need a signature.</p>
 </article></main></body></html>`;
@@ -162,11 +163,14 @@ function makeMailer(C) {
 
 function donorEmail(d, C, links) {
   const name = d.name || 'friend';
+  const monthly = d.kind === 'monthly';
+  const monthlyText = monthly ? `\nYou give Rs. ${inr(d.amount)} every month as a monthly friend of ${C.siteName}.\nTo change or stop it at any time: ${links.manage}\n` : '';
+  const monthlyHtml = monthly ? `<p>You give <b>₹${inr(d.amount)} every month</b> as a monthly friend of ${esc(C.siteName)}. You can <a href="${esc(links.manage)}" style="color:#5a2814">stop it at any time</a>.</p>` : '';
   const text = `Dear ${name},
 
-Thank you for your donation of Rs. ${inr(d.amount)} to ${C.siteName}.
+Thank you for your ${monthly ? 'monthly ' : ''}donation of Rs. ${inr(d.amount)} to ${C.siteName}.
 Your kindness gives a rescued cow or dog shelter and a full meal.
-
+${monthlyText}
 Receipt No.: ${d.receiptNo}
 Payment ID: ${d.paymentId}
 Date: ${istDate(d.paidAt)}
@@ -183,9 +187,10 @@ ${C.phone}`;
 <p>Dear ${esc(name)},</p>
 <p>Thank you for your donation of <b>₹${inr(d.amount)}</b> to <b>${esc(C.siteName)}</b>.<br>Your kindness gives a rescued cow or dog shelter and a full meal. 🙏</p>
 <p style="background:#fbf7ef;padding:12px 16px;border-radius:8px">Receipt No.: <b>${esc(d.receiptNo)}</b><br>Payment ID: ${esc(d.paymentId)}<br>Date: ${esc(istDate(d.paidAt))}</p>
+${monthlyHtml}
 <p>Your receipt is attached as a PDF. You can also <a href="${esc(links.page)}" style="color:#5a2814">view or download it here</a> any time.</p>
 <p>With gratitude,<br>${esc(C.siteName)}<br>${esc(C.phone)}</p></div>`;
-  return { to: d.email, replyTo: C.email, subject: `Thank you! Your donation receipt ${d.receiptNo}`, text, html };
+  return { to: d.email, replyTo: C.email, subject: monthly ? `Thank you for this month's gift! Receipt ${d.receiptNo}` : `Thank you! Your donation receipt ${d.receiptNo}`, text, html };
 }
 
 module.exports = { amountInWords, financialYear, nextReceiptNo, makeTokens, receiptHtml, receiptPdf, pdfName, makeMailer, donorEmail, inr, istDate };

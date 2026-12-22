@@ -44,7 +44,10 @@ Razorpay shows the secret only once, so the Divyrs `.env` is where to get it.
 2. Webhook URL: `https://YOUR-PARMARTH-SITE/api/webhook`
 3. Secret: make up a long random string (`openssl rand -hex 32`) and put the same value
    in Parmarth's `.env` as `RAZORPAY_WEBHOOK_SECRET`.
-4. Active events: tick **payment.captured** and **order.paid**.
+4. Active events: tick **payment.captured** and **order.paid**, and for monthly giving all
+   of these: **subscription.authenticated**, **subscription.activated**,
+   **subscription.charged**, **subscription.pending**, **subscription.halted**,
+   **subscription.cancelled**, **subscription.completed**.
 5. Save. Do not edit or delete the existing Divyrs webhook.
 
 Each webhook receives every payment on the account. That's safe: Parmarth ignores Divyrs
@@ -60,6 +63,18 @@ likely already uses this. With manual capture, donations would be refunded after
 **Account & Settings** → **Payment methods**. UPI, cards, net banking and wallets are on
 by default for most accounts. Anything greyed out can be requested from the same page.
 
+## 5b. Turn on Subscriptions (needed for monthly giving)
+
+1. In the left menu, open **Subscriptions**. If it asks you to activate it, follow the
+   steps or request access. On some accounts Razorpay enables it after a short review.
+2. If you can, also ask for **UPI Autopay** (in Payment methods, or via support), so donors
+   can give monthly by UPI and not only by card.
+3. You don't need to create plans by hand. The site creates one plan per monthly amount
+   (e.g. "Parmarth monthly donation ₹500") the first time someone chooses it.
+
+Until Subscriptions is on, one-time donations work as usual; a donor who picks Monthly sees
+"Could not start monthly giving" and can give one-time instead.
+
 ## 6. Test before going live
 
 1. At the top of the dashboard, switch to **Test mode**.
@@ -70,7 +85,12 @@ by default for most accounts. Anything greyed out can be requested from the same
    use a test card from Razorpay's docs page "Test Card Details".
 5. Check: the thank-you box shows **Download receipt**, the PDF opens, the receipt email
    arrives, and `/admin?key=...` lists the donation.
-6. Switch back to live mode and put the **live** Divyrs keys and live webhook secret in `.env`.
+6. Then switch the form to **Monthly** and do the same. Check that the email has the
+   "stop it at any time" link, that the link opens your monthly page, and that
+   **Stop monthly donation** cancels it (it then shows as cancelled under Subscriptions
+   in the Razorpay dashboard). In test mode, Razorpay lets you trigger the next month's
+   charge early from the subscription's page.
+7. Switch back to live mode and put the **live** Divyrs keys and live webhook secret in `.env`.
 
 ## 7. Email settings (for receipts)
 

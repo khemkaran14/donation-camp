@@ -65,6 +65,20 @@ https://YOUR-SITE.com/?amount=20#donate
 🙏 दान न कर सकें तो आगे भेज दें। हर फ़ॉरवर्ड किसी का पेट भर सकता है।
 ```
 
+## 3b. Monthly ask (for people who already gave once)
+
+Send this a week or two after someone's first donation, never as the first message.
+
+```
+🙏 [नाम] जी, आपके ₹[राशि] से हमारे जानवरों को खाना मिला। धन्यवाद!
+
+भूख रोज़ लगती है, इसलिए हम *परमार्थ मित्र* बना रहे हैं: हर महीने ₹100 या ₹250, अपने आप UPI से।
+जब चाहें एक क्लिक में बंद कर सकते हैं।
+
+बनें परमार्थ मित्र 👇
+https://YOUR-SITE.com/?monthly=1&amount=250#donate
+```
+
 ## 4. WhatsApp Status
 
 Post the image as your Status, with this text:

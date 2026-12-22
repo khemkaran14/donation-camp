@@ -4,6 +4,10 @@ A one-page site that shows two videos about cruelty to cows and dogs, takes dona
 through Razorpay (₹20, ₹50, ₹100, ₹200, ₹500, ₹1,000, ₹5,000 or any amount from ₹10) and
 collects testimonials that you approve before they appear.
 
+Donors can give once or **monthly** (`परमार्थ मित्र`, ₹50–₹15,000 a month by UPI Autopay
+or card, through Razorpay Subscriptions). Monthly donors get a receipt every month and a
+private link to stop any time; the admin page lists them under "Monthly friends".
+
 Every donor gets a receipt (numbered `PRM/2026-27/0001`, with amount in words, PAN and
 payment ID): on screen after paying, as a PDF download, and by email. Donors can find old
 receipts at `/receipt` with their payment ID and email or phone.

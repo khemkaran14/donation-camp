@@ -89,9 +89,15 @@
         <p class="sub">Choose an amount or enter your own. Payments are secure through Razorpay: UPI, cards, net banking and wallets.</p>
 
         <form id="donate-form" class="panel" novalidate>
-          <div class="amounts" role="group" aria-label="Donation amount">{{AMOUNT_BUTTONS}}</div>
+          <div class="freq" role="group" aria-label="How often">
+            <button type="button" class="freq-btn active" data-freq="once" aria-pressed="true">One-time</button>
+            <button type="button" class="freq-btn" data-freq="monthly" aria-pressed="false">Monthly <span lang="hi">· परमार्थ मित्र</span></button>
+          </div>
+          <p class="monthly-note" id="monthly-note" hidden>Become a <b lang="hi">परमार्थ मित्र</b> (Parmarth friend): your gift is taken automatically each month by UPI Autopay or card, so the animals can count on a meal every day. Stop any time with one click from your receipt email.</p>
+          <div class="amounts" data-freq="once" role="group" aria-label="Donation amount">{{AMOUNT_BUTTONS}}</div>
+          <div class="amounts" data-freq="monthly" role="group" aria-label="Monthly amount" hidden>{{MONTHLY_BUTTONS}}</div>
           <label class="field">
-            <span>Or enter any amount (₹)</span>
+            <span id="custom-label">Or enter any amount (₹)</span>
             <input id="custom-amount" type="number" inputmode="numeric" min="10" max="500000" step="1" placeholder="e.g. 750">
           </label>
           <div class="grid2">
@@ -99,12 +105,12 @@
             <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="20"></label>
           </div>
           <div class="grid2">
-            <label class="field"><span>Email (for receipt)</span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+            <label class="field"><span>Email (for receipt)<small id="email-req" hidden> · required for monthly</small></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
             <label class="field"><span>PAN <small>(optional, for tax receipt)</small></span><input name="pan" maxlength="10" autocapitalize="characters" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]"></label>
           </div>
           <button class="btn btn-block" type="submit" id="donate-btn">Donate ₹500</button>
           <p class="msg" id="donate-msg" role="status"></p>
-          <p class="fine">Minimum ₹10. You will get a payment confirmation from Razorpay by email/SMS.</p>
+          <p class="fine" id="donate-fine">Minimum ₹10. You will get a payment confirmation from Razorpay by email/SMS.</p>
         </form>
 
         <div id="thanks" class="panel thanks" hidden>
@@ -113,6 +119,7 @@
           <div class="receipt-links" id="receipt-links" hidden>
             <a class="btn" id="receipt-pdf" href="#">Download receipt (PDF)</a>
             <a class="btn btn-ghost" id="receipt-view" href="#" target="_blank" rel="noopener">View receipt</a>
+            <a class="btn btn-ghost" id="manage-link" href="#" hidden>Manage monthly giving</a>
           </div>
           <p class="fine" id="receipt-note"></p>
           <a class="btn btn-ghost" href="#voices">Share how you feel</a>
